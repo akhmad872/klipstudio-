@@ -67,6 +67,7 @@ details.adv summary{cursor:pointer;color:var(--mute)}
   <button role="tab" data-t="c" aria-selected="false">3 Video</button>
   <button role="tab" data-t="d" aria-selected="false">4 Ekspor</button>
   <button role="tab" data-t="e" aria-selected="false">5 Atur</button>
+  <button role="tab" data-t="g" aria-selected="false">6 Panduan</button>
  </nav>
 </div></header>
 
@@ -177,6 +178,20 @@ details.adv summary{cursor:pointer;color:var(--mute)}
   <pre id="meta"></pre><button class="b g" id="cm">Salin semua</button></div>
  <div class="card"><h2>Proyek tersimpan</h2><p class="m">Disimpan di browser ini. Gambar tidak ikut tersimpan, unggah ulang jika perlu.</p>
   <div class="row" style="margin:0 0 8px"><button class="b" id="sv">Simpan proyek</button></div><div id="sl"></div></div>
+</section>
+<section class="p" id="g">
+ <div class="card"><h2>Panduan pemasangan (sekali saja)</h2>
+  <p class="m">Agar naskah, gambar, dan suara otomatis aktif, kamu perlu 2 akun gratis: <b>Google</b> dan <b>Cloudflare</b>. Tidak perlu kartu kredit. Waktunya sekitar 20 sampai 30 menit, dan hanya dikerjakan sekali.<br>Lebih mudah lewat laptop. Di HP, aktifkan <b>Situs desktop</b> di Chrome dan putar layar ke mode lanskap.</p></div>
+ <div class="card"><h2>Langkah A: API key Google</h2>
+  <p class="m">1. Buka <b>aistudio.google.com</b> dan masuk dengan akun Google.<br>2. Pilih <b>Get API key</b>, lalu <b>Create API key</b>, dan salin kodenya.<br>3. Buka menu <b>5 Atur</b>, tempel di kolom <b>API key Gemini</b>.<br>4. Di kolom <b>Nama model</b>, isi <b>kode model</b> (huruf kecil dengan tanda hubung, tanpa spasi), bukan nama tampilannya. Kode bisa dilihat lewat tombol <b>Get code</b> di AI Studio.<br>5. Ketuk <b>Simpan pengaturan</b>, lalu <b>Tes koneksi</b> sampai muncul tulisan Berhasil.<br><b>Catatan:</b> jatah suara gratis dari Google kecil. Kalau habis, tunggu atau coba lagi besok, atau pakai tombol <b>Rekam suara sendiri</b> di menu Scene.</p></div>
+ <div class="card"><h2>Langkah B: pintu gambar di Cloudflare</h2>
+  <p class="m">1. Buka <b>dash.cloudflare.com/sign-up</b>, daftar, dan verifikasi email. Lewati pertanyaan tentang domain.<br>2. Buka <b>Workers &amp; Pages</b>, pilih <b>Create</b>, lalu <b>Hello World</b>. Beri nama <b>klipgambar</b>, lalu ketuk <b>Deploy</b>.<br>3. Buka <b>Settings</b>, lalu <b>Bindings</b>, <b>Add</b>, dan pilih <b>Workers AI</b> (bukan D1). Pada nama variabel ketik <b>AI</b> (huruf besar), lalu simpan.<br>4. Ketuk <b>Edit code</b>, hapus semua isinya, lalu tempel kode di bawah (pakai tombol salin).<br>5. <b>Periksa bagian paling bawah kode.</b> Editor kadang menambah tanda } yang berlebih dan bergaris merah. Hapus kalau ada. Pastikan penanda error di bar bawah menunjukkan 0, lalu ketuk <b>Deploy</b>.<br>6. Tes: buka alamat Worker kamu yang berakhiran workers.dev, tambahkan <b>/?prompt=a cute cat</b> di belakangnya. Gambar kucing harus muncul.<br>7. Di menu <b>5 Atur</b>, isi <b>Alamat generator gambar</b> dengan alamat Worker lalu <b>/?prompt={prompt}&amp;w={w}&amp;h={h}&amp;seed={seed}</b> persis seperti itu, lalu <b>Simpan pengaturan</b>.</p>
+  <pre id="wk"></pre>
+  <div class="row"><button class="b g" id="cwk">Salin kode Worker</button></div></div>
+ <div class="card"><h2>Masalah yang sering terjadi</h2>
+  <p class="m"><b>Gambar bertuliskan Free limit reached:</b> alamat generator gambar belum diganti ke alamat Worker milikmu.<br><b>Worker gagal disebarkan:</b> biasanya ada tanda } berlebih di akhir kode, atau pengikatan Workers AI belum dipasang.<br><b>Jatah habis atau server Google ramai:</b> tunggu beberapa menit atau coba besok.<br><b>Video tanpa suara:</b> pilih format WebM dan lihat pesan akhir yang menyebut suara ADA atau TIDAK ADA.<br><b>Gambar dan suara hilang:</b> keduanya tidak tersimpan setelah halaman dimuat ulang. Selesaikan satu video dalam satu kali sesi.</p></div>
+ <div class="card"><h2>Tips pemakaian</h2>
+  <p class="m">Video 1 sampai 5 menit paling aman di HP. Biarkan layar menyala saat render. Pilih MP4 untuk TikTok dan Instagram, WebM jika suara MP4 bermasalah.</p></div>
 </section>
 <section class="p" id="e">
  <div class="card"><h2>AI (opsional)</h2>
@@ -338,6 +353,27 @@ async function voice(){
    let pk=0;for(let q=0;q<n;q++){let v=bin.charCodeAt(q*2)|(bin.charCodeAt(q*2+1)<<8);if(v>32767)v-=65536;ch[q]=v/32768;if(v>pk)pk=v;if(-v>pk)pk=-v}
    s.au=buf;s.pk=pk/32768;s.dur=Math.ceil((buf.duration+.6)*10)/10;ok=true}catch(e){if(k===2){note('Suara gagal. '+fe(e));cx.close();return}}}if(fail)break}
  cx.close();list();size();const k2=P.s.filter(s=>s.au).length;note('Suara dibuat: '+k2+' dari '+P.s.length+' scene.'+(k2?'':' Google menolak: '+String(lastErr).slice(0,220)))}
+const WK=`export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const prompt = url.searchParams.get("prompt");
+    const h = { "Access-Control-Allow-Origin": "*" };
+    if (!prompt) {
+      return new Response("KlipStudio gambar siap", { headers: h });
+    }
+    const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+      prompt: prompt,
+      steps: 4
+    });
+    const bin = atob(out.image);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      arr[i] = bin.charCodeAt(i);
+    }
+    h["Content-Type"] = "image/jpeg";
+    return new Response(arr, { headers: h });
+  }
+};`;
 let rm=null;
 async function recv(i){
  if(rm&&rm.state==='recording'){rm.stop();return}
@@ -422,7 +458,7 @@ $('ss').onclick=()=>{S={key:$('ky').value.trim(),model:$('md').value.trim()||'ge
 let rc=0;$('rs').onclick=()=>{if(!rc){rc=1;$('rs').textContent='Klik lagi untuk konfirmasi';setTimeout(()=>{rc=0;$('rs').textContent='Hapus semua data'},4000);return}try{localStorage.clear()}catch(e){}location.reload()};
 try{const d=JSON.parse(localStorage.getItem('ks_d')||'null');if(d&&d.s&&d.s.length){P=d;$('t').value=P.t;$('pf').value=P.pf;$('st').value=P.st}}catch(e){}
 $('vs').innerHTML=Object.entries(VS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('lg').innerHTML=Object.entries(LG).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
-sset();list();sl();size();try{if(localStorage.getItem('ks_seen'))tab('a')}catch(e){}
+$('wk').textContent=WK;$('cwk').onclick=()=>copy(WK,'Kode Worker tersalin.');sset();list();sl();size();try{if(localStorage.getItem('ks_seen'))tab('a')}catch(e){}
 setInterval(()=>{if(P.s.length)try{localStorage.setItem('ks_d',JSON.stringify({t:P.t,pf:P.pf,st:P.st,s:P.s.map(s=>({text:s.text,dur:s.dur,prompt:s.prompt}))}))}catch(e){}},5000);
 </script>
 </body>
