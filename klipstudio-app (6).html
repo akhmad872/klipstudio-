@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KlipStudio – Pembuat Video Gratis</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#050b18;--card:#0b1630;--line:#1b3a66;--text:#eaf1ff;--mute:#8fa3c4;--c1:#17a2f0;--c2:#2f63ee;--ok:#22c55e;--bad:#f0476c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:rgba(5,11,24,.95);border-bottom:1px solid #0e2347}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:10px;padding:10px 0;font-weight:700;font-size:18px}
+.top i{width:32px;height:32px;border:2px solid var(--c1);border-radius:9px;display:grid;place-items:center;color:var(--c1);font-style:normal}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+nav button{flex:1;min-width:84px;background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:9px 12px;font:inherit;font-size:14px;cursor:pointer}
+nav button[aria-selected=true]{background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;border-color:transparent;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{padding:16px 0 48px}
+.p{display:none}.p.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:22px;margin:0 0 4px}
+.m{color:var(--mute);font-size:14px;margin:0 0 12px}
+label{display:block;color:var(--mute);font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;background:#070f22;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+textarea{min-height:76px;resize:vertical}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b{background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;font-weight:700;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+.b.g{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
+.b.d{background:transparent;border:1px solid var(--bad);color:var(--bad);font-weight:500;padding:6px 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sc{border-left:3px solid var(--c1)}
+.sc img{max-width:90px;max-height:90px;border-radius:8px;display:block;margin-top:6px}
+canvas{width:100%;max-height:70vh;object-fit:contain;background:#000;border-radius:12px;display:block}
+.bar{height:8px;background:#070f22;border-radius:9px;overflow:hidden;margin-top:10px}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2))}
+pre{white-space:pre-wrap;background:#070f22;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;color:#cfe0ff;max-height:240px;overflow:auto;margin:6px 0}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--c1);color:var(--text);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw;display:none}
+.pr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+body{background-image:linear-gradient(rgba(23,162,240,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(23,162,240,.06) 1px,transparent 1px);background-size:56px 56px}
+.top i{box-shadow:0 0 14px rgba(23,162,240,.4)}
+.hero{text-align:center;padding:6px 0 18px}
+.badge{display:inline-flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:8px 14px;font-size:14px;color:#cfe0ff;text-align:left}
+.badge b{border:1.5px solid var(--ok);color:var(--ok);border-radius:9px;padding:0 8px;font-weight:600}
+.hero h1{font-size:clamp(28px,8vw,40px);line-height:1.2;margin:16px 0 10px;letter-spacing:-.02em}
+.gr{background:linear-gradient(90deg,var(--c1),var(--c2) 55%,#8b6cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);margin:0 auto 12px;max-width:34em}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chips span{border:1px solid var(--line);border-radius:12px;padding:4px 12px;font-size:13px;color:var(--mute)}
+.flow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:14px 0 0}
+.flow b{color:var(--text);font-weight:600}
+.big{width:100%;font-size:18px;padding:15px}
+details.adv{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}
+details.adv summary{cursor:pointer;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div class="w">
+ <div class="top"><i>K</i>KlipStudio <span style="color:var(--mute);font-weight:400;font-size:13px">gratis, tanpa langganan</span></div>
+ <nav role="tablist" id="nav">
+  <button role="tab" data-t="h" aria-selected="true">Mulai</button>
+  <button role="tab" data-t="a" aria-selected="false">1 Ide</button>
+  <button role="tab" data-t="b" aria-selected="false">2 Scene</button>
+  <button role="tab" data-t="c" aria-selected="false">3 Video</button>
+  <button role="tab" data-t="d" aria-selected="false">4 Ekspor</button>
+  <button role="tab" data-t="e" aria-selected="false">5 Atur</button>
+ </nav>
+</div></header>
+
+<main class="w">
+<section class="p on" id="h">
+ <div class="hero"><span class="badge"><b>Mulai</b>Panduan singkat, tanpa skill editing</span>
+ <h1>Selamat datang di <span class="gr">KlipStudio</span></h1>
+ <p>Buat video dari satu judul. Naskah, gambar, suara, dan subtitle dibuat otomatis. Kamu tinggal mengetik ide, lalu mengunduh hasilnya.</p>
+ <button class="b big" id="demo">Coba contoh (1 klik)</button>
+ <p class="m" style="margin-top:8px">Contoh membuat video singkat otomatis agar kamu langsung paham alurnya.</p></div>
+ <div class="card"><h2>3 langkah mudah</h2>
+  <p class="m"><b>1. Ketik ide.</b> Buka menu Ide, ketik judul, pilih gaya dan bahasa.<br><b>2. Tekan Generate semua otomatis.</b> Aplikasi membuat naskah, gambar, dan suara.<br><b>3. Render dan unduh.</b> Buka menu Video, tekan Render dan unduh, lalu upload ke platform mana pun.</p>
+  <div class="row"><button class="b" id="go">Mulai membuat video</button></div></div>
+ <div class="card"><h2>Agar fitur otomatis aktif (sekali saja)</h2>
+  <p class="m">Fitur AI memakai kuota gratis Google milikmu. Caranya sekitar 2 menit:<br>1. Buka aistudio.google.com dan masuk dengan akun Google.<br>2. Pilih Get API key, lalu Create API key.<br>3. Salin kode yang muncul.<br>4. Buka menu Atur, tempel di kolom API key, tekan Simpan pengaturan, lalu Tes koneksi.<br>Tanpa langkah ini aplikasi tetap bisa dipakai, tapi naskah memakai templat Bahasa Indonesia dan tanpa suara otomatis.</p>
+  <div class="row"><button class="b g" id="ga">Buka menu Atur</button></div></div>
+ <div class="card"><h2>Pertanyaan umum</h2>
+  <details class="adv"><summary>Apakah benar-benar gratis?</summary><p class="m">Aplikasinya tanpa biaya langganan. Fitur AI memakai kuota gratis Google milikmu. Jika kuota habis, tunggu beberapa menit atau coba lagi besok.</p></details>
+  <details class="adv"><summary>Perlu skill editing?</summary><p class="m">Tidak. Tekan Generate semua otomatis dan aplikasi menyusun videonya. Mengedit teks atau gambar hanya opsional.</p></details>
+  <details class="adv"><summary>Perlu daftar akun?</summary><p class="m">Aplikasi ini tidak meminta akun. Hanya fitur AI yang butuh API key dari Google, gratis dan cukup dibuat sekali.</p></details>
+  <details class="adv"><summary>Kenapa butuh API key?</summary><p class="m">Supaya naskah dan suara ditulis AI sungguhan memakai kuota milikmu sendiri, sehingga tidak ada biaya bulanan. Tanpa key, naskah hanya templat dan tanpa suara otomatis.</p></details>
+  <details class="adv"><summary>Berapa lama proses render?</summary><p class="m">Sama dengan durasi videonya. Video 3 menit butuh sekitar 3 menit. Biarkan tab tetap terbuka dan layar HP jangan sampai mati.</p></details>
+  <details class="adv"><summary>Bisa untuk video panjang di HP?</summary><p class="m">Di HP sebaiknya 1 sampai 5 menit. Video panjang (10 menit ke atas) lebih aman dibuat di laptop.</p></details>
+  <details class="adv"><summary>Hasilnya berformat apa?</summary><p class="m">MP4 atau WebM, tergantung browser. Keduanya bisa diunggah ke YouTube, TikTok, Instagram, dan Facebook. Jika platform menolak WebM, buka aplikasi lewat Chrome atau ubah ke MP4 dengan konverter online gratis.</p></details>
+  <details class="adv"><summary>Gambar tidak muncul, kenapa?</summary><p class="m">Layanan gambar gratis mungkin sedang sibuk. Tekan Buat semua gambar sekali lagi, atau unggah gambar sendiri di menu Scene.</p></details>
+  <details class="adv"><summary>Suara tidak ikut di video?</summary><p class="m">Pastikan API key sudah disimpan, lalu tekan Buat semua suara di menu Scene sebelum render. Tombol Dengar narasi hanya pratinjau.</p></details>
+  <details class="adv"><summary>Hasilnya kurang bagus, apa yang bisa dilakukan?</summary><p class="m">Ganti gaya visual, perbaiki prompt di menu Scene, atau tempel naskah sendiri di Opsi lanjutan. Menambah detail pada judul juga membantu.</p></details>
+  <details class="adv"><summary>Boleh dipakai untuk monetisasi?</summary><p class="m">Kamu yang bertanggung jawab atas konten yang diunggah. Periksa aturan tiap platform dan layanan AI yang dipakai. Konten massal yang mirip satu sama lain bisa dinilai spam, jadi beri variasi dan sentuhan pribadi. Pakai musik dan gambar yang bebas hak cipta.</p></details>
+  <details class="adv"><summary>Apakah data saya aman?</summary><p class="m">Proyek dan pengaturan tersimpan di browser perangkatmu. Teks yang diproses AI dan API key dikirim langsung ke Google. Jangan mengisi key di perangkat milik orang lain.</p></details>
+  <details class="adv"><summary>Bisa dipakai tanpa internet?</summary><p class="m">Render video dari scene dan gambar yang sudah ada bisa berjalan tanpa internet. Naskah AI, gambar otomatis, dan suara otomatis butuh internet.</p></details>
+  <details class="adv"><summary>Kenapa gerak videonya hanya zoom dan geser?</summary><p class="m">Gambar diam diberi gerak kamera supaya terasa hidup. Ini bukan animasi AI penuh.</p></details>
+  <details class="adv"><summary>Proyek saya hilang, bagaimana?</summary><p class="m">Simpan proyek di menu Ekspor. Gambar tidak ikut tersimpan, jadi unduh videonya setelah selesai. Menghapus data browser juga menghapus proyek.</p></details>
+ </div>
+ <div class="card"><h2>Ketentuan penggunaan</h2>
+  <p class="m">Aplikasi ini untuk pemakaian pribadi dan tidak boleh dijual ulang atau dibagikan tanpa izin. Pengguna bertanggung jawab atas isi konten dan hak ciptanya. Hasil AI bisa keliru, jadi periksa sebelum diunggah.</p></div>
+</section>
+
+<section class="p" id="a">
+ <div class="hero"><span class="badge"><b>Baru</b>Naskah, gambar, suara, dan video dalam satu aplikasi</span>
+ <h1>Ketik 1 Judul.<br><span class="gr">Video 1–30 Menit</span> Jadi Sendiri dan siap upload.</h1>
+ <p>Ketik ide, pilih durasi, generate, lalu render. Tanpa biaya langganan.</p>
+ <div class="chips"><span>HP Android</span><span>PC/Laptop</span><span>Tablet</span></div>
+ <div class="flow"><b>Ketik ide</b>→<b>Naskah</b>→<b>Visual</b>→<b>Video jadi</b>→<b>Upload</b></div></div>
+ <div class="card">
+  <h2>Buat videomu</h2>
+  <p class="m">Ketik ide, pilih gaya dan bahasa, lalu tekan satu tombol.</p>
+  <label for="t">Judul / ide video</label>
+  <input id="t" value="Rahasia Kopi Nusantara">
+  <div class="r">
+   <div><label for="mn">Durasi</label><select id="mn"><option value="1">1 menit</option><option value="3" selected>3 menit</option><option value="5">5 menit</option><option value="10">10 menit</option><option value="15">15 menit</option><option value="30">30 menit</option></select></div>
+   <div><label for="pf">Platform</label><select id="pf"><option value="yt">YouTube 16:9</option><option value="tt">TikTok / Reels / Shorts 9:16</option><option value="ig">Instagram 1:1</option><option value="ig2">Instagram / Facebook 4:5</option></select></div>
+  </div>
+  <label for="st">Gaya konten</label>
+  <select id="st"></select>
+  <div class="r"><div><label for="vs">Gaya visual (16 pilihan)</label><select id="vs"></select></div><div><label for="lg">Bahasa konten (14 pilihan)</label><select id="lg"></select></div></div>
+  <details class="adv"><summary>Opsi lanjutan: tempel naskah sendiri</summary><label for="own">Naskah sendiri (opsional)</label>
+  <textarea id="own" placeholder="Tempel naskah dari AI mana pun (ChatGPT, Claude, Gemini gratis). Dibagi otomatis menjadi scene dan durasinya mengikuti panjang kalimat."></textarea></details>
+  <div class="row">
+   <button class="b big" id="all">Generate semua otomatis</button>
+   <button class="b g" id="gen">Buat scene</button>
+   <button class="b g" id="ai">Buat dengan AI</button>
+   <button class="b g" id="cp">Salin perintah untuk AI</button>
+  </div>
+  
+ </div>
+ <div class="card"><h2>Cara pakai</h2>
+  <p class="m">Tiga langkah: 1) Ketik ide dan tekan Generate semua otomatis. 2) Cek dan edit scene bila perlu. 3) Render, unduh, lalu upload ke platform mana pun. Tanpa akun dan tanpa langganan.</p></div>
+ <div class="card"><h2>Yang kamu dapat</h2><p class="m">✓ Naskah otomatis dari ide<br>✓ 16 gaya visual dan 14 bahasa<br>✓ Gambar otomatis untuk tiap scene<br>✓ Suara (voice over) otomatis<br>✓ Gerak kamera pada gambar<br>✓ Subtitle, thumbnail, judul, deskripsi, dan hashtag<br>✓ Format YouTube, TikTok, Reels, Instagram, Facebook<br>✓ Tanpa biaya langganan</p>
+ </div>
+</section>
+
+<section class="p" id="b">
+ <div class="card"><h2>Scene</h2><p class="m">Teks tampil sebagai subtitle di video. Prompt visual bisa disalin ke generator gambar/video AI gratis, lalu hasilnya diunggah sebagai gambar scene.</p>
+  <div class="row" style="margin:0"><button class="b g" id="add">+ Tambah scene</button><button class="b g" id="cpp">Salin semua prompt</button><button class="b g" id="gi">Buat semua gambar</button><button class="b g" id="gv">Buat semua suara</button></div></div>
+ <div id="list"></div>
+</section>
+
+<section class="p" id="c">
+ <div class="card">
+  <h2>Pratinjau dan render</h2>
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <div class="bar"><div id="pg"></div></div>
+  <p class="m" id="info" style="margin-top:8px"></p>
+  <label for="mus">Musik latar (opsional, file MP3/WAV milikmu)</label>
+  <input id="mus" type="file" accept="audio/*">
+  <div class="row">
+   <button class="b g" id="pv">Pratinjau</button>
+   <button class="b g" id="vo">Dengar narasi</button>
+   <button class="b" id="rd">Render dan unduh video</button>
+   <button class="b d" id="cx">Berhenti</button>
+  </div>
+  <p class="m" style="margin-top:12px">Render berjalan real-time: video 3 menit butuh sekitar 3 menit. Biarkan tab tetap terbuka. Suara dari tombol Buat semua suara ikut masuk ke video. Tombol Dengar narasi hanya untuk pratinjau.</p>
+ </div>
+</section>
+
+<section class="p" id="d">
+ <div class="card"><h2>Ekspor</h2><p class="m">Unduh bahan untuk dipakai di editor atau platform mana pun.</p>
+  <div class="row" style="margin:0">
+   <button class="b g" data-x="txt">Naskah (.txt)</button>
+   <button class="b g" data-x="prm">Prompt visual (.txt)</button>
+   <button class="b g" data-x="srt">Subtitle (.srt)</button>
+   <button class="b g" data-x="json">Proyek (.json)</button>
+   <button class="b g" data-x="png">Thumbnail (.png)</button>
+  </div></div>
+ <div class="card"><h2>Judul, deskripsi, hashtag</h2><p class="m">Siap salin untuk upload.</p>
+  <pre id="meta"></pre><button class="b g" id="cm">Salin semua</button></div>
+ <div class="card"><h2>Proyek tersimpan</h2><p class="m">Disimpan di browser ini. Gambar tidak ikut tersimpan, unggah ulang jika perlu.</p>
+  <div class="row" style="margin:0 0 8px"><button class="b" id="sv">Simpan proyek</button></div><div id="sl"></div></div>
+</section>
+<section class="p" id="e">
+ <div class="card"><h2>AI (opsional)</h2>
+  <p class="m">Dengan API key Gemini gratis dari aistudio.google.com, tombol "Buat dengan AI" menulis naskah dan prompt sungguhan. Key hanya disimpan di browser ini dan dikirim langsung ke Google. Jangan isi di perangkat milik orang lain.</p>
+  <label for="ky">API key Gemini</label><input id="ky" type="password" autocomplete="off">
+  <label for="md">Nama model</label><input id="md">
+  <label for="tm">Model suara (voice over)</label><input id="tm">
+  <label for="vc">Nama suara</label><input id="vc">
+  <label for="iu">Alamat generator gambar</label><input id="iu">
+  <p class="m">Nama model Google sering berganti. Jika muncul error model tidak ditemukan, ganti nama di sini. Alamat gambar memakai {prompt}, {w}, {h}, {seed} dan bisa diganti jika layanan gambar berubah.</p></div>
+ <div class="card"><h2>Gaya subtitle</h2>
+  <div class="r"><div><label for="scol">Warna</label><select id="scol"><option value="#ffffff">Putih</option><option value="#ffe14d">Kuning</option><option value="#5ee0ff">Biru muda</option></select></div>
+  <div><label for="sz">Ukuran</label><select id="sz"><option value="0.8">Kecil</option><option value="1">Normal</option><option value="1.25">Besar</option></select></div></div>
+  <div class="r"><div><label for="ps">Posisi</label><select id="ps"><option value="b">Bawah</option><option value="m">Tengah</option></select></div>
+  <div><label for="wm">Watermark (opsional)</label><input id="wm" placeholder="@namakamu"></div></div>
+  <div class="row"><button class="b" id="ss">Simpan pengaturan</button><button class="b g" id="tk">Tes koneksi</button><button class="b d" id="rs">Hapus semua data</button></div></div>
+</section>
+</main>
+<div id="msg" role="status"></div>
+
+<script>
+const $=i=>document.getElementById(i);
+const PF={yt:[1280,720,'YouTube'],tt:[720,1280,'TikTok/Reels/Shorts'],ig:[720,720,'Instagram'],ig2:[720,900,'Instagram/Facebook']};
+const PAL=['#0b3a6e,#17a2f0','#3b1f7a,#8b6cf0','#0a4d3c,#22c55e','#7a1f3b,#f0476c','#6b4a0a,#f0b429','#12304f,#2dd4bf'];
+const ST={
+edu:{n:'Edukasi / fakta',v:'clean infographic, bright cinematic lighting',h:['Tahukah kamu? {t} ternyata menyimpan fakta yang jarang dibahas.'],i:['Di video ini kita bahas {t} dari dasar sampai hal penting yang perlu kamu tahu.'],b:['Pertama, kenali konsep dasar {t} dan kenapa itu penting.','Berikutnya, lihat contoh nyata {t} dalam kehidupan sehari-hari.','Kesalahan umum soal {t} yang sebaiknya kamu hindari.','Tips praktis agar kamu bisa memanfaatkan {t} mulai hari ini.','Satu fakta menarik lagi tentang {t} yang mungkin mengejutkanmu.'],o:['Itulah ringkasan {t}. Kalau bermanfaat, jangan lupa like, bagikan, dan ikuti untuk konten berikutnya.']},
+story:{n:'Cerita / storytelling',v:'cinematic film still, dramatic moody lighting',h:['Ini kisah tentang {t} yang tidak banyak orang tahu.'],i:['Semuanya dimulai dari sebuah kejadian kecil terkait {t}.'],b:['Awalnya, tidak ada yang menyangka {t} akan berkembang sejauh ini.','Lalu muncul masalah besar yang hampir menghentikan segalanya.','Di titik terendah, sebuah keputusan mengubah arah cerita {t}.','Perlahan, hasilnya mulai terlihat dan semua orang mulai memperhatikan.'],o:['Begitulah kisah {t}. Menurutmu, apa pelajaran terbesarnya? Tulis di komentar.']},
+mot:{n:'Motivasi',v:'inspiring sunrise landscape, golden hour, epic',h:['Kalau kamu sedang lelah, dengarkan ini tentang {t}.'],i:['Banyak orang menyerah tepat sebelum berhasil, termasuk dalam hal {t}.'],b:['Mulai dari langkah kecil, karena {t} tidak dibangun dalam semalam.','Konsisten lebih penting daripada sempurna.','Gagal itu bagian dari proses, bukan akhir dari {t}.','Kelilingi dirimu dengan hal dan orang yang mendorongmu maju.'],o:['Ingat, kamu sudah sejauh ini. Lanjutkan, dan bagikan ke orang yang butuh semangat.']},
+promo:{n:'Review / promosi produk',v:'product photography, studio light, clean background',h:['Cari {t}? Sebelum beli, tonton ini dulu.'],i:['Kami rangkum hal terpenting tentang {t} supaya kamu tidak salah pilih.'],b:['Keunggulan utama {t} yang paling terasa manfaatnya.','Untuk siapa {t} cocok digunakan.','Perbandingan singkat {t} dengan pilihan lain di kelasnya.','Hal yang perlu dipertimbangkan sebelum membeli {t}.'],o:['Kesimpulannya, {t} layak dipertimbangkan. Cek tautan di deskripsi untuk info lengkap.']},
+news:{n:'Berita / rangkuman singkat',v:'documentary b-roll, neutral tones, realistic',h:['Kabar terbaru seputar {t}, ini yang perlu kamu tahu.'],i:['Berikut rangkuman singkat perkembangan {t}.'],b:['Latar belakang: apa yang sebenarnya terjadi pada {t}.','Fakta utama yang sudah terkonfirmasi.','Dampaknya bagi masyarakat dan hal yang perlu diwaspadai.','Apa yang kemungkinan terjadi selanjutnya.'],o:['Pantau terus perkembangan {t}. Ikuti untuk update berikutnya.']}};
+let P={t:'',pf:'yt',st:'edu',s:[]};let run=null;
+const SK='ks_s';let S={key:'',model:'gemini-3.5-flash',tts:'gemini-2.5-flash-preview-tts',vc:'Kore',iu:'https://image.pollinations.ai/prompt/{prompt}?width={w}&height={h}&seed={seed}&nologo=true',col:'#ffffff',sz:1,pos:'b',wm:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
+const T=()=>P.s.reduce((a,s)=>a+s.dur,0);
+const wc=s=>s.trim().split(/\s+/).filter(Boolean).length;
+$('st').innerHTML=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+function note(m){const e=$('msg');e.textContent=m;e.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>{e.style.display='none'},Math.max(4500,m.length*70))}
+function copy(t,m){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>note(m||'Tersalin.'),()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');note(m||'Tersalin.')}catch(e){note('Gagal menyalin.')}a.remove()})}
+function dl(n,t,mt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:mt||'text/plain'}));a.download=n;a.click()}
+function tab(k){document.querySelectorAll('.p').forEach(e=>e.classList.toggle('on',e.id===k));document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));if(k==='c')size();if(k==='d')meta();window.scrollTo(0,0)}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+function vis(txt,k){return `${VS[P.vs||'real'].p}, ${txt.split(/\s+/).slice(0,10).join(' ')}, scene ${k}, no text, ${P.pf==='tt'?'vertical 9:16':P.pf==='yt'?'wide 16:9':'square'}`}
+function gen(){
+ P.t=$('t').value.trim()||'Judul video';P.pf=$('pf').value;P.st=$('st').value;P.vs=$('vs').value;P.lg=$('lg').value;P.seed=0;
+ const own=$('own').value.trim(),s=ST[P.st];let L=[];
+ if(own){
+  const sn=own.replace(/\s+/g,' ').match(/[^.!?]+[.!?]*/g)||[own];let cur='';
+  sn.forEach(x=>{cur=cur?cur+' '+x.trim():x.trim();if(wc(cur)>=20){L.push(cur);cur=''}});if(cur)L.push(cur);
+  P.s=L.map((x,i)=>({text:x,dur:Math.max(3,Math.round(wc(x)/2.6)),prompt:vis(x,i+1)}));
+ }else{
+  const sec=+$('mn').value*60,n=Math.max(4,Math.round(sec/(sec>300?12:8)));
+  const body=s.b;L.push(s.h[0],s.i[0]);
+  for(let k=0;L.length<n-1;k++){const x=body[k%body.length];L.push(k>=body.length?'Bagian '+(k+1)+': '+x:x)}
+  L.push(s.o[0]);
+  L=L.map(x=>x.replace(/\{t\}/g,P.t));
+  const d=Math.round(sec/L.length*10)/10;
+  P.s=L.map((x,i)=>({text:x,dur:d,prompt:vis(x,i+1)}));
+ }
+ list();size();note(P.s.length+' scene dibuat. Buka tab Scene untuk mengedit.');tab('b');
+}
+function list(){
+ $('list').innerHTML=P.s.map((s,i)=>`<div class="card sc"><b>Scene ${i+1}</b>
+ <label for="x${i}">Teks / subtitle</label><textarea id="x${i}" oninput="P.s[${i}].text=this.value">${esc(s.text)}</textarea>
+ <div class="r"><div><label for="d${i}">Durasi (detik)</label><input id="d${i}" type="number" min="1" max="120" value="${s.dur}" onchange="P.s[${i}].dur=Math.max(1,+this.value||1)"></div>
+ <div><label for="f${i}">Gambar scene</label><input id="f${i}" type="file" accept="image/*" onchange="img(${i},this.files[0])"></div></div>
+ ${s.src?`<img src="${s.src}" alt="Gambar scene ${i+1}">`:''}
+ <label for="p${i}">Prompt visual</label><textarea id="p${i}" oninput="P.s[${i}].prompt=this.value">${esc(s.prompt)}</textarea>
+ <div class="row"><button class="b g" onclick="copy(P.s[${i}].prompt)">Salin prompt</button><button class="b g" onclick="hear(${i})">Tes suara${s.au?' ('+s.au.duration.toFixed(1)+' dtk)':' (belum ada)'}</button><button class="b g" onclick="recv(${i})">Rekam suara sendiri</button><button class="b g" onclick="mv(${i},-1)">Naik</button><button class="b g" onclick="mv(${i},1)">Turun</button><button class="b g" onclick="dup(${i})">Duplikat</button><button class="b d" onclick="del(${i})">Hapus</button></div></div>`).join('')||'<div class="card m">Belum ada scene. Buat dulu di tab Ide.</div>';
+}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function img(i,f){if(!f)return;const r=new FileReader();r.onload=()=>{P.s[i].src=r.result;const im=new Image();im.onload=()=>{P.s[i].im=im;list()};im.src=r.result};r.readAsDataURL(f)}
+function del(i){P.s.splice(i,1);list()}
+function mv(i,d){const j=i+d;if(j<0||j>=P.s.length)return;[P.s[i],P.s[j]]=[P.s[j],P.s[i]];list()}
+function dup(i){P.s.splice(i+1,0,{...P.s[i]});list()}
+$('add').onclick=()=>{P.s.push({text:'Teks scene baru',dur:6,prompt:vis('scene baru',P.s.length+1)});list()};
+$('cpp').onclick=()=>copy(P.s.map((s,i)=>`Scene ${i+1}: ${s.prompt}`).join('\n'),'Semua prompt tersalin.');
+$('gen').onclick=gen;
+$('cp').onclick=()=>{const m=+$('mn').value,t=$('t').value.trim()||'Judul video';copy(`Tulis naskah narasi video ${ST[$('st').value].n} berjudul "${t}" untuk ${PF[$('pf').value][2]}. Bahasa Indonesia santai, sekitar ${Math.round(m*60*2.6)} kata (${m} menit). Mulai dengan hook kuat, isi runtut, akhiri ajakan like dan ikuti. Tulis hanya narasi dalam paragraf pendek, tanpa penanda scene atau tanda kurung.`,'Perintah tersalin. Tempel ke AI, lalu tempel hasilnya di kolom naskah.')};
+function size(){const c=$('cv'),p=PF[P.pf];c.width=p[0];c.height=p[1];$('info').textContent=P.s.length?`${P.s.length} scene, total ${fmt(T())}, ${p[0]}x${p[1]} (${p[2]})`:'Buat scene dulu di tab Ide.';draw(0)}
+const fmt=s=>Math.floor(s/60)+' mnt '+Math.round(s%60)+' dtk';
+function wrap(x,t,mw){const w=t.split(' ');let l='',o=[];for(const a of w){const q=l?l+' '+a:a;if(x.measureText(q).width>mw&&l){o.push(l);l=a}else l=q}if(l)o.push(l);return o}
+function draw(t){
+ const c=$('cv'),x=c.getContext('2d'),W=c.width,H=c.height;
+ if(!P.s.length){x.fillStyle='#050b18';x.fillRect(0,0,W,H);return}
+ let a=0,i=0;for(;i<P.s.length;i++){if(t<a+P.s[i].dur)break;a+=P.s[i].dur}
+ if(i>=P.s.length){i=P.s.length-1;a=T()-P.s[i].dur}
+ const s=P.s[i],p=Math.min(1,Math.max(0,(t-a)/s.dur)),z=1+.08*p;
+ if(s.im){const q=t-a,pv=P.s[i-1];if(pv&&pv.im&&q<.6){km(x,pv,i-1,1,W,H,1);km(x,s,i,p,W,H,q/.6)}else{km(x,s,i,p,W,H,1)}}
+ else{const [c1,c2]=PAL[i%6].split(','),g=x.createLinearGradient(0,0,W*(.4+p*.6),H);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,W,H)}
+ const g2=x.createLinearGradient(0,H*.45,0,H);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=g2;x.fillRect(0,H*.45,W,H*.55);
+ let fs=Math.round(Math.min(W,H)*.06*S.sz),L;x.textAlign='center';x.fillStyle=S.col;x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=8;
+ do{x.font=`700 ${fs}px system-ui,sans-serif`;L=wrap(x,s.text,W*.86);fs-=2}while(L.length*fs*1.3>H*.38&&fs>14);
+ const lh=fs*1.3,al=Math.min(1,(t-a)/.4);x.globalAlpha=Math.max(0,al);
+ const yb=S.pos==='m'?H/2+(L.length-1)*lh/2:H-H*.08;L.forEach((l,k)=>x.fillText(l,W/2,yb-(L.length-1-k)*lh));x.globalAlpha=1;x.shadowBlur=0;if(S.wm){x.font=`600 ${Math.round(W*.03)}px system-ui,sans-serif`;x.textAlign='right';x.fillStyle='rgba(255,255,255,.7)';x.fillText(S.wm,W-W*.03,H*.05+W*.03);x.textAlign='center'}
+ x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,H-6,W*(t/T()),6);
+ 
+}
+async function play(rec){
+ if(!P.s.length){note('Buat scene dulu.');return}
+ if(run)run.stop();
+ const c=$('cv'),tot=T();let mr=null,ch=[],ctx=null,src=null,fin=false;
+ if(rec){
+  if(!window.MediaRecorder||!c.captureStream){note('Browser ini belum mendukung render video. Gunakan Chrome atau Edge terbaru.');return}
+  const st=c.captureStream(30),f=$('mus').files[0];
+  if(f||P.s.some(s=>s.au)){try{ctx=new AudioContext();const d=ctx.createMediaStreamDestination(),hv=P.s.some(s=>s.au);if(f){const b=await ctx.decodeAudioData(await f.arrayBuffer());src=ctx.createBufferSource();src.buffer=b;src.loop=true;const gn=ctx.createGain();gn.gain.value=hv?.15:.6;src.connect(gn);gn.connect(d);src.start()}
+  const a0=ctx.currentTime+.05;let o=0;P.s.forEach(s=>{if(s.au){const v=ctx.createBufferSource();v.buffer=s.au;v.connect(d);v.start(a0+o)}o+=s.dur});
+  d.stream.getAudioTracks().forEach(k=>st.addTrack(k))}catch(e){note('Audio gagal disiapkan, video dibuat tanpa suara.')}}
+  const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  mr=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:4e6}:{videoBitsPerSecond:4e6});
+  mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  mr.onstop=()=>{if(!fin)return;const ext=(mr.mimeType||'').includes('mp4')?'mp4':'webm',a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'video/webm'}));a.download=(P.t||'video').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.'+ext;a.click();note('Video selesai diunduh ('+ext+').')};
+  mr.start(1000);note('Merekam. Jalur suara: '+st.getAudioTracks().length+(st.getAudioTracks().length?'':' (tidak ada suara, buat suara dulu)'));
+ }
+ if(!rec&&P.s.some(s=>s.au)){try{ctx=new AudioContext();const a0=ctx.currentTime+.05;let o=0;P.s.forEach(s=>{if(s.au){const v=ctx.createBufferSource();v.buffer=s.au;v.connect(ctx.destination);v.start(a0+o)}o+=s.dur})}catch(e){}}
+ const t0=performance.now();let raf,stopped=false;
+ const stop=()=>{stopped=true;cancelAnimationFrame(raf);if(src)try{src.stop()}catch(e){}if(mr&&mr.state!=='inactive')mr.stop();if(ctx){const cc=ctx;setTimeout(()=>{try{cc.close()}catch(e){}},1500)}run=null};
+ run={stop};
+ const loop=()=>{if(stopped)return;const t=(performance.now()-t0)/1000;draw(Math.min(t,tot-.01));$('pg').style.width=Math.min(100,t/tot*100)+'%';
+  if(t>=tot){fin=!!rec;stop();$('pg').style.width='100%';return}raf=requestAnimationFrame(loop)};
+ loop();
+}
+$('pv').onclick=()=>play(false);$('rd').onclick=()=>play(true);$('cx').onclick=()=>{if(run)run.stop();speechSynthesis.cancel();$('pg').style.width='0'};
+$('vo').onclick=()=>{if(!window.speechSynthesis){note('Browser tidak mendukung suara.');return}speechSynthesis.cancel();P.s.forEach(s=>{const u=new SpeechSynthesisUtterance(s.text);u.lang=(LG[P.lg||'id']||LG.id)[1];speechSynthesis.speak(u)})};
+function srtT(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.floor(s%60),ms=Math.round((s%1)*1000);return [h,m,x].map(v=>String(v).padStart(2,'0')).join(':')+','+String(ms).padStart(3,'0')}
+function meta(){
+ const t=P.t||$('t').value||'Judul',w=[...new Set(t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'').split(' ').filter(x=>x.length>3))].slice(0,5);
+ const tags=[...w.map(x=>'#'+x),'#fyp','#viral','#edukasi','#konten'].join(' ');
+ $('meta').textContent=`JUDUL (pilih salah satu)\n1. ${t}: Hal yang Jarang Diketahui\n2. ${t} Dijelaskan dalam ${P.s.length?fmt(T()):'Beberapa Menit'}\n3. Kenapa Semua Orang Membahas ${t}?\n\nDESKRIPSI\nDi video ini kita membahas ${t}. Tonton sampai selesai, lalu like, bagikan, dan ikuti untuk konten berikutnya.\n\nHASHTAG\n${tags}`;
+}
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(!P.s.length){note('Buat scene dulu.');return}const k=b.dataset.x,n=(P.t||'video').replace(/\s+/g,'-');
+ if(k==='png')thumb(n);
+ if(k==='txt')dl(n+'-naskah.txt',P.s.map(s=>s.text).join('\n\n'));
+ if(k==='prm')dl(n+'-prompt.txt',P.s.map((s,i)=>`Scene ${i+1}: ${s.prompt}`).join('\n\n'));
+ if(k==='srt'){let a=0;dl(n+'.srt',P.s.map((s,i)=>{const r=`${i+1}\n${srtT(a)} --> ${srtT(a+s.dur)}\n${s.text}\n`;a+=s.dur;return r}).join('\n'))}
+ if(k==='json')dl(n+'.json',JSON.stringify({t:P.t,pf:P.pf,st:P.st,s:P.s.map(s=>({text:s.text,dur:s.dur,prompt:s.prompt}))},null,1),'application/json')});
+$('cm').onclick=()=>copy($('meta').textContent);
+function store(){try{return JSON.parse(localStorage.getItem('ks_p')||'[]')}catch(e){return[]}}
+function saveL(a){try{localStorage.setItem('ks_p',JSON.stringify(a))}catch(e){note('Penyimpanan browser tidak tersedia.')}}
+function sl(){const a=store();$('sl').innerHTML=a.map((p,i)=>`<div class="pr"><span>${esc(p.t)} (${p.s.length} scene)</span><span><button class="b g" onclick="ld(${i})">Buka</button> <button class="b d" onclick="rm(${i})">Hapus</button></span></div>`).join('')||'<p class="m">Belum ada proyek tersimpan.</p>'}
+$('sv').onclick=()=>{if(!P.s.length){note('Buat scene dulu.');return}const a=store();a.unshift({t:P.t,pf:P.pf,st:P.st,s:P.s.map(s=>({text:s.text,dur:s.dur,prompt:s.prompt}))});saveL(a.slice(0,20));sl();note('Proyek disimpan.')};
+window.ld=i=>{P=store()[i];$('t').value=P.t;$('pf').value=P.pf;$('st').value=P.st;list();size();tab('b')};
+window.rm=i=>{const a=store();a.splice(i,1);saveL(a);sl()};
+function sset(){$('ky').value=S.key;$('md').value=S.model;$('scol').value=S.col;$('sz').value=String(S.sz);$('ps').value=S.pos;$('wm').value=S.wm;$('tm').value=S.tts;$('vc').value=S.vc;$('iu').value=S.iu}
+const VS={real:{n:'Realistis',p:'photorealistic, cinematic lighting, high detail'},stick:{n:'Stickman',p:'simple stickman drawing, white background, black outline, minimal'},anime:{n:'Anime',p:'anime style, vibrant colors, detailed background'},sketch:{n:'Sketsa pensil',p:'pencil sketch, hand drawn, monochrome'},webtoon:{n:'Komik Webtoon',p:'webtoon comic style, clean line art, flat colors'},clay:{n:'Clay 3D',p:'claymation 3D, soft studio light, plasticine texture'},paint:{n:'Lukisan cat',p:'oil painting, visible brush strokes, rich colors'},horror:{n:'Horor',p:'dark horror atmosphere, fog, moody low light'},cartoon:{n:'Kartun 2D',p:'2D cartoon, bold outlines, bright flat colors'},pixel:{n:'Pixel art',p:'pixel art, 16-bit retro game style'},neon:{n:'Neon cyberpunk',p:'cyberpunk neon city, glowing lights, night'},vintage:{n:'Film jadul',p:'vintage film photo, grain, faded warm tones'},lowpoly:{n:'Low poly 3D',p:'low poly 3D render, geometric, soft gradient'},water:{n:'Cat air',p:'watercolor painting, soft washes, paper texture'},paper:{n:'Potongan kertas',p:'paper cut art, layered paper, depth shadows'},doc:{n:'Dokumenter',p:'documentary photography, natural light, realistic'}};
+const LG={id:['Indonesia','id-ID'],en:['English','en-US'],es:['Spanyol','es-ES'],pt:['Portugis','pt-BR'],fr:['Prancis','fr-FR'],de:['Jerman','de-DE'],it:['Italia','it-IT'],nl:['Belanda','nl-NL'],ru:['Rusia','ru-RU'],tr:['Turki','tr-TR'],ar:['Arab','ar-SA'],hi:['Hindi','hi-IN'],ja:['Jepang','ja-JP'],ko:['Korea','ko-KR']};
+const GS={yt:[1024,576],tt:[576,1024],ig:[768,768],ig2:[640,800]};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function loadImg(s){return new Promise((res,rej)=>{const g=GS[P.pf];P.seed=P.seed||Math.floor(Math.random()*1e6);const u=S.iu.replace('{prompt}',encodeURIComponent(s.prompt.slice(0,450))).replace('{w}',g[0]).replace('{h}',g[1]).replace('{seed}',P.seed);const im=new Image();im.crossOrigin='anonymous';const tm=setTimeout(()=>rej(new Error('lama')),90000);im.onload=()=>{clearTimeout(tm);s.im=im;s.src=u;res()};im.onerror=()=>{clearTimeout(tm);rej(new Error('gagal'))};im.src=u})}
+async function imgs(){if(!P.s.length){note('Buat scene dulu.');return}let ok=0;for(let i=0;i<P.s.length;i++){const s=P.s[i];if(s.im){ok++;continue}note(`Membuat gambar ${i+1} dari ${P.s.length}...`);for(let k=0;k<2&&!s.im;k++){try{await loadImg(s)}catch(e){await sleep(3000)}}if(s.im)ok++;else if(i===0){note('Gambar belum bisa dibuat. Periksa internet. Jika masih gagal, layanan gambar gratis mungkin sedang sibuk atau aplikasi belum dibuka dari hosting milikmu. Kamu tetap bisa mengunggah gambar sendiri di menu Scene.');return}}list();size();note(ok+' gambar siap.')}
+async function voice(){
+ if(!P.s.length){note('Buat scene dulu.');return}
+ if(!S.key){note('Suara otomatis butuh API key Gemini di tab Atur. Video tetap bisa dibuat tanpa suara.');return}
+ const cx=new AudioContext({sampleRate:24000});let lastErr='',fail=false;
+ for(let i=0;i<P.s.length;i++){const s=P.s[i];if(s.au)continue;note(`Membuat suara ${i+1} dari ${P.s.length}...`);let ok=false;
+  for(let k=0;k<3&&!ok;k++){try{
+   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.tts)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({contents:[{parts:[{text:s.text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.vc}}}}})});
+   const j=await r.json();if(r.status===429){lastErr=(j.error&&j.error.message)||'429';await sleep(3000);if(k===2)fail=true;continue}if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
+   const pt=j.candidates[0].content.parts.find(p=>p.inlineData),bin=atob(pt.inlineData.data),n=bin.length>>1,buf=cx.createBuffer(1,n,+((/rate=(\d+)/.exec(pt.inlineData.mimeType||'')||[])[1])||24000),ch=buf.getChannelData(0);
+   let pk=0;for(let q=0;q<n;q++){let v=bin.charCodeAt(q*2)|(bin.charCodeAt(q*2+1)<<8);if(v>32767)v-=65536;ch[q]=v/32768;if(v>pk)pk=v;if(-v>pk)pk=-v}
+   s.au=buf;s.pk=pk/32768;s.dur=Math.ceil((buf.duration+.6)*10)/10;ok=true}catch(e){if(k===2){note('Suara gagal. '+fe(e));cx.close();return}}}if(fail)break}
+ cx.close();list();size();const k2=P.s.filter(s=>s.au).length;note('Suara dibuat: '+k2+' dari '+P.s.length+' scene.'+(k2?'':' Google menolak: '+String(lastErr).slice(0,220)))}
+let rm=null;
+async function recv(i){
+ if(rm&&rm.state==='recording'){rm.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];rm=new MediaRecorder(st);
+  rm.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+  rm.onstop=async()=>{st.getTracks().forEach(t=>t.stop());try{const c=new AudioContext(),b=await c.decodeAudioData(await new Blob(ch).arrayBuffer()),d=b.getChannelData(0);let pk=0;for(let q=0;q<d.length;q+=50){const v=Math.abs(d[q]);if(v>pk)pk=v}P.s[i].au=b;P.s[i].pk=pk;P.s[i].dur=Math.ceil((b.duration+.4)*10)/10;c.close();list();note('Rekaman scene '+(i+1)+' tersimpan ('+b.duration.toFixed(1)+' dtk).')}catch(e){note('Rekaman gagal diproses. Coba lagi.')}};
+  rm.start();note('Merekam scene '+(i+1)+'. Ketuk Rekam suara sendiri sekali lagi untuk berhenti.')
+ }catch(e){note('Mikrofon tidak bisa dipakai. Izinkan akses mikrofon untuk situs ini.')}}
+function hear(i){const s=P.s[i];if(!s.au){note('Scene ini belum punya suara. Tekan Buat semua suara.');return}const c=new AudioContext(),v=c.createBufferSource();v.buffer=s.au;v.connect(c.destination);v.start();note('Memutar suara scene '+(i+1)+'. Level suara: '+Math.round((s.pk||0)*100)+'%. Jika tidak terdengar, naikkan volume media HP.');v.onended=()=>c.close()}
+function km(x,s,i,p,W,H,al){const e=p*p*(3-2*p),m=i%6,im=s.im;let z0=1.04,z1=1.28,px=0,py=0;
+ if(m===1){z0=1.28;z1=1.04}else if(m===2){z0=z1=1.22;px=-1}else if(m===3){z0=z1=1.22;px=1}else if(m===4){z0=z1=1.22;py=1}else if(m===5){z0=1.1;z1=1.3;px=1}
+ const zz=z0+(z1-z0)*e,r=Math.max(W/im.width,H/im.height)*zz,w=im.width*r,h=im.height*r,mx=(w-W)/2,my=(h-H)/2,dx=px*mx*(2*e-1)*.9,dy=py*my*(2*e-1)*.9;
+ x.globalAlpha=al;x.drawImage(im,(W-w)/2+dx,(H-h)/2+dy,w,h);x.globalAlpha=1}
+async function gf(u,o){let r;for(let k=0;k<4;k++){r=await fetch(u,o);if(![500,502,503,504].includes(r.status))return r;note('Server Google sedang sibuk, mencoba lagi ('+(k+1)+' dari 4)...');await sleep(4000*(k+1))}return r}
+function fe(e){const raw=String(e&&e.message||e).slice(0,220);return fe0(e)+' [Detail dari Google: '+raw+']'}
+function fe0(e){const m=String(e&&e.message||e).toLowerCase();
+ if(m.includes('high demand')||m.includes('overloaded')||m.includes('503'))return 'Server Google sedang ramai. Ini sementara, tunggu 1 sampai 2 menit lalu coba lagi.';
+ if(m.includes('failed to fetch')||m.includes('networkerror')||m.includes('load failed'))return 'Tidak bisa terhubung. Periksa internet, atau aplikasi ini belum dibuka dari hosting milikmu (fitur online diblokir di tautan Claude).';
+ if(m.includes('api key')||m.includes('api_key')||m.includes('permission')||m.includes('403')||m.includes('401'))return 'API key tidak valid. Buka menu Atur, salin ulang key dari aistudio.google.com, lalu simpan.';
+ if(m.includes('not found')||m.includes('404')||m.includes('not supported'))return 'Model tidak ditemukan. Di menu Atur, ganti nama model dengan yang terbaru dari aistudio.google.com.';
+ if(m.includes('quota')||m.includes('429')||m.includes('exhausted')||m.includes('rate limit'))return 'Jatah gratis sedang habis. Tunggu beberapa menit, atau coba lagi besok.';
+ if(m.includes('json'))return 'Hasil AI kurang rapi. Tekan tombol generate sekali lagi.';
+ return 'Terjadi kendala ('+(e&&e.message||e)+'). Coba lagi sebentar lagi.'}
+async function testKey(){const k=$('ky').value.trim()||S.key,md=$('md').value.trim()||S.model;if(!k){note('Tempel API key dulu di kolom di atas.');return}note('Menguji koneksi...');
+ try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(md)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:'Balas satu kata: OK'}]}]})});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);note('Berhasil! Koneksi AI siap. Jangan lupa tekan Simpan pengaturan.')}catch(e){note(fe(e))}}
+async function allGo(){
+ if(!S.key&&$('lg').value!=='id'){note('Bahasa selain Indonesia butuh API key Gemini di tab Atur.');tab('e');return}
+ if(S.key)await doAI();else gen();
+ if(!P.s.length)return;
+ await imgs();await voice();tab('c');const ka=P.s.filter(s=>s.au).length;note('Selesai. Scene bersuara: '+ka+' dari '+P.s.length+(ka?'. Tekan Pratinjau untuk mendengar.':'. Suara belum jadi, cek menu Atur.'))}
+async function doAI(){
+ if(!S.key){note('Isi API key Gemini di tab Atur dulu.');tab('e');return}
+ const t=$('t').value.trim()||'Judul video',m=+$('mn').value,st=$('st').value,pfv=$('pf').value,vsv=$('vs').value,lgv=$('lg').value;
+ const n=Math.min(40,Math.max(4,Math.round(m*60/(m>5?15:8)))),d=Math.round(m*60/n*10)/10,w=Math.round(d*2.6),own=$('own').value.trim();
+ const q=`Kamu penulis naskah video. Buat video ${ST[st].n} berjudul "${t}" untuk ${PF[pfv][2]}, bahasa ${LG[lgv][0]} yang santai. Tepat ${n} scene, narasi tiap scene sekitar ${w} kata. Scene pertama berisi hook kuat, scene terakhir ajakan like dan ikuti. ${own?'Gunakan bahan ini: '+own.slice(0,1500)+'. ':''}Balas HANYA JSON array berisi objek {"text":"narasi scene","prompt":"visual prompt in English, cinematic, no text in image"}.`;
+ const b=$('ai');b.disabled=true;note('AI sedang menulis, tunggu sebentar...');
+ try{
+  const r=await gf(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({contents:[{parts:[{text:q}]}],generationConfig:{responseMimeType:'application/json'}})});
+  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
+  const arr=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join('').replace(/```json|```/g,'').trim());
+  const s=arr.filter(x=>x&&x.text).map(x=>({text:String(x.text),dur:d,prompt:VS[vsv].p+', '+String(x.prompt||'')}));
+  if(!s.length)throw new Error('Hasil kosong');
+  P={t,pf:pfv,st,vs:vsv,lg:lgv,seed:0,s};list();size();note(s.length+' scene dari AI siap. Cek dan edit di tab Scene.');tab('b');
+ }catch(e){note(fe(e))}
+ b.disabled=false}
+function thumb(n){
+ const c=$('cv'),x=c.getContext('2d'),W=c.width,H=c.height;draw(P.s[0].dur*.5);x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,W,H);
+ let fs=Math.round(Math.min(W,H)*.11),L;x.textAlign='center';x.lineJoin='round';
+ do{x.font=`800 ${fs}px system-ui,sans-serif`;L=wrap(x,(P.t||'Judul').toUpperCase(),W*.88);fs-=3}while(L.length*fs*1.2>H*.7&&fs>20);
+ const lh=fs*1.2,y0=H/2-(L.length-1)*lh/2+fs*.35;x.lineWidth=fs*.18;x.strokeStyle='#000';x.fillStyle='#ffe14d';
+ L.forEach((l,k)=>{x.strokeText(l,W/2,y0+k*lh);x.fillText(l,W/2,y0+k*lh)});
+ c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=n+'-thumbnail.png';a.click();draw(0)},'image/png')}
+$('ai').onclick=doAI;$('all').onclick=allGo;$('gi').onclick=()=>imgs();$('gv').onclick=voice;$('tk').onclick=testKey;
+$('go').onclick=()=>{try{localStorage.setItem('ks_seen','1')}catch(e){}tab('a')};$('ga').onclick=()=>tab('e');
+$('demo').onclick=()=>{try{localStorage.setItem('ks_seen','1')}catch(e){}$('t').value='Rahasia Kopi Nusantara';$('mn').value='1';$('st').value='edu';$('lg').value='id';$('own').value='';gen();tab('c');play(false)};
+$('ss').onclick=()=>{S={key:$('ky').value.trim(),model:$('md').value.trim()||'gemini-3.5-flash',col:$('scol').value,sz:+$('sz').value,pos:$('ps').value,wm:$('wm').value.trim(),tts:$('tm').value.trim()||'gemini-2.5-flash-preview-tts',vc:$('vc').value.trim()||'Kore',iu:$('iu').value.trim()||S.iu};try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}note('Pengaturan disimpan.');size()};
+let rc=0;$('rs').onclick=()=>{if(!rc){rc=1;$('rs').textContent='Klik lagi untuk konfirmasi';setTimeout(()=>{rc=0;$('rs').textContent='Hapus semua data'},4000);return}try{localStorage.clear()}catch(e){}location.reload()};
+try{const d=JSON.parse(localStorage.getItem('ks_d')||'null');if(d&&d.s&&d.s.length){P=d;$('t').value=P.t;$('pf').value=P.pf;$('st').value=P.st}}catch(e){}
+$('vs').innerHTML=Object.entries(VS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('lg').innerHTML=Object.entries(LG).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+sset();list();sl();size();try{if(localStorage.getItem('ks_seen'))tab('a')}catch(e){}
+setInterval(()=>{if(P.s.length)try{localStorage.setItem('ks_d',JSON.stringify({t:P.t,pf:P.pf,st:P.st,s:P.s.map(s=>({text:s.text,dur:s.dur,prompt:s.prompt}))}))}catch(e){}},5000);
+</script>
+</body>
+</html>
