@@ -55,6 +55,8 @@ body{background-image:linear-gradient(rgba(23,162,240,.06) 1px,transparent 1px),
 .big{width:100%;font-size:18px;padding:15px}
 details.adv{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}
 details.adv summary{cursor:pointer;color:var(--mute)}
+#bz{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:25;background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;text-align:center;font-size:14px;padding:8px 12px;display:none}
+.sc label select{margin-top:4px}
 </style>
 </head>
 <body>
@@ -123,6 +125,7 @@ details.adv summary{cursor:pointer;color:var(--mute)}
   <label for="st">Gaya konten</label>
   <select id="st"></select>
   <div class="r"><div><label for="vs">Gaya visual (16 pilihan)</label><select id="vs"></select></div><div><label for="lg">Bahasa konten (14 pilihan)</label><select id="lg"></select></div></div>
+  <label for="ch">Tokoh / ciri visual tetap (opsional)</label><input id="ch" placeholder="Contoh: pria muda berkaos biru, berkacamata, di kafe kecil">
   <details class="adv"><summary>Opsi lanjutan: tempel naskah sendiri</summary><label for="own">Naskah sendiri (opsional)</label>
   <textarea id="own" placeholder="Tempel naskah dari AI mana pun (ChatGPT, Claude, Gemini gratis). Dibagi otomatis menjadi scene dan durasinya mengikuti panjang kalimat."></textarea></details>
   <div class="row">
@@ -141,7 +144,7 @@ details.adv summary{cursor:pointer;color:var(--mute)}
 
 <section class="p" id="b">
  <div class="card"><h2>Scene</h2><p class="m">Teks tampil sebagai subtitle di video. Prompt visual bisa disalin ke generator gambar/video AI gratis, lalu hasilnya diunggah sebagai gambar scene.</p>
-  <div class="row" style="margin:0"><button class="b g" id="add">+ Tambah scene</button><button class="b g" id="cpp">Salin semua prompt</button><button class="b g" id="gi">Buat semua gambar</button><button class="b g" id="gv">Buat semua suara</button></div></div>
+  <div class="row" style="margin:0"><button class="b g" id="add">+ Tambah scene</button><button class="b g" id="cpp">Salin semua prompt</button><button class="b g" id="gi">Buat semua gambar</button><button class="b g" id="gv">Buat semua suara</button><button class="b d" id="np">Proyek baru (hapus semua)</button></div></div>
  <div id="list"></div>
 </section>
 
@@ -210,6 +213,7 @@ details.adv summary{cursor:pointer;color:var(--mute)}
   <div class="row"><button class="b" id="ss">Simpan pengaturan</button><button class="b g" id="tk">Tes koneksi</button><button class="b d" id="rs">Hapus semua data</button></div></div>
 </section>
 </main>
+<div id="bz" role="status"></div>
 <div id="msg" role="status"></div>
 
 <script>
@@ -228,14 +232,14 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
 const T=()=>P.s.reduce((a,s)=>a+s.dur,0);
 const wc=s=>s.trim().split(/\s+/).filter(Boolean).length;
 $('st').innerHTML=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
-function note(m){const e=$('msg');e.textContent=m;e.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>{e.style.display='none'},Math.max(4500,m.length*70))}
+function note(m){if(note.busy)$('bz').textContent=m+' Jangan tutup halaman.';const e=$('msg');e.textContent=m;e.style.display='block';clearTimeout(note.t);note.t=setTimeout(()=>{e.style.display='none'},Math.max(4500,m.length*70))}
 function copy(t,m){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>note(m||'Tersalin.'),()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');note(m||'Tersalin.')}catch(e){note('Gagal menyalin.')}a.remove()})}
 function dl(n,t,mt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:mt||'text/plain'}));a.download=n;a.click()}
 function tab(k){document.querySelectorAll('.p').forEach(e=>e.classList.toggle('on',e.id===k));document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));if(k==='c')size();if(k==='d')meta();window.scrollTo(0,0)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
-function vis(txt,k){return `${VS[P.vs||'real'].p}, ${txt.split(/\s+/).slice(0,10).join(' ')}, scene ${k}, no text, ${P.pf==='tt'?'vertical 9:16':P.pf==='yt'?'wide 16:9':'square'}`}
+function vis(txt,k){return `${VS[P.vs||'real'].p}, ${P.ch?P.ch+', ':''}${txt.split(/\s+/).slice(0,10).join(' ')}, scene ${k}, no text, ${P.pf==='tt'?'vertical 9:16':P.pf==='yt'?'wide 16:9':'square'}`}
 function gen(){
- P.t=$('t').value.trim()||'Judul video';P.pf=$('pf').value;P.st=$('st').value;P.vs=$('vs').value;P.lg=$('lg').value;P.seed=0;
+ P.t=$('t').value.trim()||'Judul video';P.pf=$('pf').value;P.st=$('st').value;P.vs=$('vs').value;P.lg=$('lg').value;P.seed=0;P.ch=$('ch').value.trim();
  const own=$('own').value.trim(),s=ST[P.st];let L=[];
  if(own){
   const sn=own.replace(/\s+/g,' ').match(/[^.!?]+[.!?]*/g)||[own];let cur='';
@@ -258,11 +262,13 @@ function list(){
  <div class="r"><div><label for="d${i}">Durasi (detik)</label><input id="d${i}" type="number" min="1" max="120" value="${s.dur}" onchange="P.s[${i}].dur=Math.max(1,+this.value||1)"></div>
  <div><label for="f${i}">Gambar scene</label><input id="f${i}" type="file" accept="image/*" onchange="img(${i},this.files[0])"></div></div>
  ${s.src?`<img src="${s.src}" alt="Gambar scene ${i+1}">`:''}
+ <div class="r"><label>Gerak gambar${sel(i,'mo',s.mo,MO)}</label><label>Posisi teks${sel(i,'tp',s.tp,TP)}</label></div>
+ <div class="r"><label>Ukuran teks${sel(i,'tz',s.tz,TZ)}</label><label>Warna teks${sel(i,'tc',s.tc,TC)}</label></div>
  <label for="p${i}">Prompt visual</label><textarea id="p${i}" oninput="P.s[${i}].prompt=this.value">${esc(s.prompt)}</textarea>
- <div class="row"><button class="b g" onclick="copy(P.s[${i}].prompt)">Salin prompt</button><button class="b g" onclick="hear(${i})">Tes suara${s.au?' ('+s.au.duration.toFixed(1)+' dtk)':' (belum ada)'}</button><button class="b g" onclick="recv(${i})">Rekam suara sendiri</button><button class="b g" onclick="mv(${i},-1)">Naik</button><button class="b g" onclick="mv(${i},1)">Turun</button><button class="b g" onclick="dup(${i})">Duplikat</button><button class="b d" onclick="del(${i})">Hapus</button></div></div>`).join('')||'<div class="card m">Belum ada scene. Buat dulu di tab Ide.</div>';
+ <div class="row"><button class="b g" onclick="regen(${i},0)">Buat ulang gambar</button><button class="b g" onclick="regen(${i},1)">Variasi gambar</button><button class="b g" onclick="copy(P.s[${i}].prompt)">Salin prompt</button><button class="b g" onclick="hear(${i})">Tes suara${s.au?' ('+s.au.duration.toFixed(1)+' dtk)':' (belum ada)'}</button><button class="b g" onclick="recv(${i})">Rekam suara sendiri</button><button class="b g" onclick="mv(${i},-1)">Naik</button><button class="b g" onclick="mv(${i},1)">Turun</button><button class="b g" onclick="dup(${i})">Duplikat</button><button class="b d" onclick="del(${i})">Hapus</button></div></div>`).join('')||'<div class="card m">Belum ada scene. Buat dulu di tab Ide.</div>';saveP();
 }
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function img(i,f){if(!f)return;const r=new FileReader();r.onload=()=>{P.s[i].src=r.result;const im=new Image();im.onload=()=>{P.s[i].im=im;list()};im.src=r.result};r.readAsDataURL(f)}
+function img(i,f){if(!f)return;const r=new FileReader();r.onload=()=>{P.s[i].src=r.result;P.s[i].imd=null;const im=new Image();im.onload=()=>{P.s[i].im=im;list()};im.src=r.result};r.readAsDataURL(f)}
 function del(i){P.s.splice(i,1);list()}
 function mv(i,d){const j=i+d;if(j<0||j>=P.s.length)return;[P.s[i],P.s[j]]=[P.s[j],P.s[i]];list()}
 function dup(i){P.s.splice(i+1,0,{...P.s[i]});list()}
@@ -282,10 +288,10 @@ function draw(t){
  if(s.im){const q=t-a,pv=P.s[i-1];if(pv&&pv.im&&q<.6){km(x,pv,i-1,1,W,H,1);km(x,s,i,p,W,H,q/.6)}else{km(x,s,i,p,W,H,1)}}
  else{const [c1,c2]=PAL[i%6].split(','),g=x.createLinearGradient(0,0,W*(.4+p*.6),H);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,W,H)}
  const g2=x.createLinearGradient(0,H*.45,0,H);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=g2;x.fillRect(0,H*.45,W,H*.55);
- let fs=Math.round(Math.min(W,H)*.06*S.sz),L;x.textAlign='center';x.fillStyle=S.col;x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=8;
+ let fs=Math.round(Math.min(W,H)*.06*(s.tz||S.sz)),L;x.textAlign='center';x.fillStyle=s.tc||S.col;x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=8;
  do{x.font=`700 ${fs}px system-ui,sans-serif`;L=wrap(x,s.text,W*.86);fs-=2}while(L.length*fs*1.3>H*.38&&fs>14);
  const lh=fs*1.3,al=Math.min(1,(t-a)/.4);x.globalAlpha=Math.max(0,al);
- const yb=S.pos==='m'?H/2+(L.length-1)*lh/2:H-H*.08;L.forEach((l,k)=>x.fillText(l,W/2,yb-(L.length-1-k)*lh));x.globalAlpha=1;x.shadowBlur=0;if(S.wm){x.font=`600 ${Math.round(W*.03)}px system-ui,sans-serif`;x.textAlign='right';x.fillStyle='rgba(255,255,255,.7)';x.fillText(S.wm,W-W*.03,H*.05+W*.03);x.textAlign='center'}
+ const pp=s.tp||S.pos,yb=pp==='m'?H/2+(L.length-1)*lh/2:pp==='t'?H*.14+(L.length-1)*lh:H-H*.08;L.forEach((l,k)=>x.fillText(l,W/2,yb-(L.length-1-k)*lh));x.globalAlpha=1;x.shadowBlur=0;if(S.wm){x.font=`600 ${Math.round(W*.03)}px system-ui,sans-serif`;x.textAlign='right';x.fillStyle='rgba(255,255,255,.7)';x.fillText(S.wm,W-W*.03,H*.05+W*.03);x.textAlign='center'}
  x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,H-6,W*(t/T()),6);
  
 }
@@ -339,8 +345,9 @@ const VS={real:{n:'Realistis',p:'photorealistic, cinematic lighting, high detail
 const LG={id:['Indonesia','id-ID'],en:['English','en-US'],es:['Spanyol','es-ES'],pt:['Portugis','pt-BR'],fr:['Prancis','fr-FR'],de:['Jerman','de-DE'],it:['Italia','it-IT'],nl:['Belanda','nl-NL'],ru:['Rusia','ru-RU'],tr:['Turki','tr-TR'],ar:['Arab','ar-SA'],hi:['Hindi','hi-IN'],ja:['Jepang','ja-JP'],ko:['Korea','ko-KR']};
 const GS={yt:[1024,576],tt:[576,1024],ig:[768,768],ig2:[640,800]};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function loadImg(s){return new Promise((res,rej)=>{const g=GS[P.pf];P.seed=P.seed||Math.floor(Math.random()*1e6);const u=S.iu.replace('{prompt}',encodeURIComponent(s.prompt.slice(0,450))).replace('{w}',g[0]).replace('{h}',g[1]).replace('{seed}',P.seed);const im=new Image();im.crossOrigin='anonymous';const tm=setTimeout(()=>rej(new Error('lama')),90000);im.onload=()=>{clearTimeout(tm);s.im=im;s.src=u;res()};im.onerror=()=>{clearTimeout(tm);rej(new Error('gagal'))};im.src=u})}
-async function imgs(){if(!P.s.length){note('Buat scene dulu.');return}let ok=0;for(let i=0;i<P.s.length;i++){const s=P.s[i];if(s.im){ok++;continue}note(`Membuat gambar ${i+1} dari ${P.s.length}...`);for(let k=0;k<2&&!s.im;k++){try{await loadImg(s)}catch(e){await sleep(3000)}}if(s.im)ok++;else if(i===0){note('Gambar belum bisa dibuat. Periksa internet. Jika masih gagal, layanan gambar gratis mungkin sedang sibuk atau aplikasi belum dibuka dari hosting milikmu. Kamu tetap bisa mengunggah gambar sendiri di menu Scene.');return}}list();size();note(ok+' gambar siap.')}
+function loadImg(s){return new Promise((res,rej)=>{const g=GS[P.pf];P.seed=P.seed||Math.floor(Math.random()*1e6);const u=S.iu.replace('{prompt}',encodeURIComponent(s.prompt.slice(0,450))).replace('{w}',g[0]).replace('{h}',g[1]).replace('{seed}',s.sd||P.seed);const im=new Image();im.crossOrigin='anonymous';const tm=setTimeout(()=>rej(new Error('lama')),90000);im.onload=()=>{clearTimeout(tm);s.im=im;s.src=u;s.imd=null;res()};im.onerror=()=>{clearTimeout(tm);rej(new Error('gagal'))};im.src=u})}
+async function imgs(){if(!P.s.length){note('Buat scene dulu.');return}setBusy(1,'Membuat gambar...');try{await imgs0()}finally{setBusy(0)}}
+async function imgs0(){let ok=0;for(let i=0;i<P.s.length;i++){const s=P.s[i];if(s.im){ok++;continue}note(`Membuat gambar ${i+1} dari ${P.s.length}...`);for(let k=0;k<2&&!s.im;k++){try{await loadImg(s)}catch(e){await sleep(3000)}}if(s.im)ok++;else if(i===0){note('Gambar belum bisa dibuat. Periksa internet. Jika masih gagal, layanan gambar gratis mungkin sedang sibuk atau aplikasi belum dibuka dari hosting milikmu. Kamu tetap bisa mengunggah gambar sendiri di menu Scene.');return}}list();size();note(ok+' gambar siap.')}
 async function voice(){
  if(!P.s.length){note('Buat scene dulu.');return}
  if(!S.key){note('Suara otomatis butuh API key Gemini di tab Atur. Video tetap bisa dibuat tanpa suara.');return}
@@ -379,12 +386,12 @@ async function recv(i){
  if(rm&&rm.state==='recording'){rm.stop();return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];rm=new MediaRecorder(st);
   rm.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
-  rm.onstop=async()=>{st.getTracks().forEach(t=>t.stop());try{const c=new AudioContext(),b=await c.decodeAudioData(await new Blob(ch).arrayBuffer()),d=b.getChannelData(0);let pk=0;for(let q=0;q<d.length;q+=50){const v=Math.abs(d[q]);if(v>pk)pk=v}P.s[i].au=b;P.s[i].pk=pk;P.s[i].dur=Math.ceil((b.duration+.4)*10)/10;c.close();list();note('Rekaman scene '+(i+1)+' tersimpan ('+b.duration.toFixed(1)+' dtk).')}catch(e){note('Rekaman gagal diproses. Coba lagi.')}};
+  rm.onstop=async()=>{st.getTracks().forEach(t=>t.stop());try{const c=new AudioContext(),b=await c.decodeAudioData(await new Blob(ch).arrayBuffer()),d=b.getChannelData(0);let pk=0;for(let q=0;q<d.length;q+=50){const v=Math.abs(d[q]);if(v>pk)pk=v}P.s[i].au=b;P.s[i].aud=null;P.s[i].pk=pk;P.s[i].dur=Math.ceil((b.duration+.4)*10)/10;c.close();list();note('Rekaman scene '+(i+1)+' tersimpan ('+b.duration.toFixed(1)+' dtk).')}catch(e){note('Rekaman gagal diproses. Coba lagi.')}};
   rm.start();note('Merekam scene '+(i+1)+'. Ketuk Rekam suara sendiri sekali lagi untuk berhenti.')
  }catch(e){note('Mikrofon tidak bisa dipakai. Izinkan akses mikrofon untuk situs ini.')}}
 function hear(i){const s=P.s[i];if(!s.au){note('Scene ini belum punya suara. Tekan Buat semua suara.');return}const c=new AudioContext(),v=c.createBufferSource();v.buffer=s.au;v.connect(c.destination);v.start();note('Memutar suara scene '+(i+1)+'. Level suara: '+Math.round((s.pk||0)*100)+'%. Jika tidak terdengar, naikkan volume media HP.');v.onended=()=>c.close()}
-function km(x,s,i,p,W,H,al){const e=p*p*(3-2*p),m=i%6,im=s.im;let z0=1.04,z1=1.28,px=0,py=0;
- if(m===1){z0=1.28;z1=1.04}else if(m===2){z0=z1=1.22;px=-1}else if(m===3){z0=z1=1.22;px=1}else if(m===4){z0=z1=1.22;py=1}else if(m===5){z0=1.1;z1=1.3;px=1}
+function km(x,s,i,p,W,H,al){const e=p*p*(3-2*p),m=s.mo?({zin:0,zout:1,pl:2,pr:3,pd:4,none:6}[s.mo]):i%6,im=s.im;let z0=1.04,z1=1.28,px=0,py=0;
+ if(m===1){z0=1.28;z1=1.04}else if(m===2){z0=z1=1.22;px=-1}else if(m===3){z0=z1=1.22;px=1}else if(m===4){z0=z1=1.22;py=1}else if(m===5){z0=1.1;z1=1.3;px=1}else if(m===6){z0=z1=1.02}
  const zz=z0+(z1-z0)*e,r=Math.max(W/im.width,H/im.height)*zz,w=im.width*r,h=im.height*r,mx=(w-W)/2,my=(h-H)/2,dx=px*mx*(2*e-1)*.9,dy=py*my*(2*e-1)*.9;
  x.globalAlpha=al;x.drawImage(im,(W-w)/2+dx,(H-h)/2+dy,w,h);x.globalAlpha=1}
 async function gf(u,o){let r;for(let k=0;k<4;k++){r=await fetch(u,o);if(![500,502,503,504].includes(r.status))return r;note('Server Google sedang sibuk, mencoba lagi ('+(k+1)+' dari 4)...');await sleep(4000*(k+1))}return r}
@@ -399,7 +406,21 @@ function fe0(e){const m=String(e&&e.message||e).toLowerCase();
  return 'Terjadi kendala ('+(e&&e.message||e)+'). Coba lagi sebentar lagi.'}
 async function testKey(){const k=$('ky').value.trim()||S.key,md=$('md').value.trim()||S.model;if(!k){note('Tempel API key dulu di kolom di atas.');return}note('Menguji koneksi...');
  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(md)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:'Balas satu kata: OK'}]}]})});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);note('Berhasil! Koneksi AI siap. Jangan lupa tekan Simpan pengaturan.')}catch(e){note(fe(e))}}
-async function voice2(){
+const MO=[['','Otomatis'],['zin','Zoom masuk'],['zout','Zoom keluar'],['pl','Geser kiri'],['pr','Geser kanan'],['pd','Geser bawah'],['none','Diam']],TP=[['','Ikut pengaturan'],['b','Bawah'],['m','Tengah'],['t','Atas']],TZ=[['','Ikut pengaturan'],['0.8','Kecil'],['1','Normal'],['1.25','Besar'],['1.5','Sangat besar']],TC=[['','Ikut pengaturan'],['#ffffff','Putih'],['#ffe14d','Kuning'],['#5ee0ff','Biru muda']];
+function sel(i,k,cur,arr){return '<select onchange="P.s['+i+'].'+k+'=this.value">'+arr.map(a=>'<option value="'+a[0]+'"'+((cur||'')===a[0]?' selected':'')+'>'+a[1]+'</option>').join('')+'</select>'}
+function setBusy(on,m){const e=$('bz');note.busy=on;e.style.display=on?'block':'none';if(on)e.textContent=m+' Jangan tutup halaman.'}
+async function regen(i,v){const s=P.s[i];if(v)s.sd=Math.floor(Math.random()*1e6);setBusy(1,'Membuat ulang gambar scene '+(i+1)+'...');let ok=false;try{for(let k=0;k<2&&!ok;k++){try{await loadImg(s);ok=true}catch(e){await sleep(3000)}}}finally{setBusy(0)}note(ok?'Gambar scene '+(i+1)+' diperbarui.':'Gambar gagal dibuat. Periksa alamat generator gambar di menu Atur.');list();size()}
+let _db=null;
+function idb(){return _db||(_db=new Promise((res,rej)=>{try{const r=indexedDB.open('klipstudio',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+async function idbSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function idbDel(k){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('p','readwrite');t.objectStore('p').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function pack(){return {t:P.t,pf:P.pf,st:P.st,vs:P.vs,lg:P.lg,seed:P.seed,ch:P.ch,s:P.s.map(s=>{if(!s.imd&&s.im){try{if(s.src&&String(s.src).startsWith('data:'))s.imd=s.src;else{const c=document.createElement('canvas');c.width=s.im.naturalWidth;c.height=s.im.naturalHeight;c.getContext('2d').drawImage(s.im,0,0);s.imd=c.toDataURL('image/jpeg',.88)}}catch(e){}}if(!s.aud&&s.au){s.aud={r:s.au.sampleRate,d:s.au.getChannelData(0).slice()}}return {text:s.text,dur:s.dur,prompt:s.prompt,mo:s.mo,tz:s.tz,tp:s.tp,tc:s.tc,sd:s.sd,pk:s.pk,imd:s.imd,aud:s.aud}})}}
+let svt=0;
+function saveP(){clearTimeout(svt);svt=setTimeout(async()=>{if(!P.s.length)return;try{await idbSet('current',pack())}catch(e){}},1200)}
+async function loadP(){try{const d=await idbGet('current');if(!d||!d.s||!d.s.length)return false;const np={t:d.t,pf:d.pf,st:d.st,vs:d.vs,lg:d.lg,seed:d.seed,ch:d.ch,s:[]},c=new AudioContext();for(const o of d.s){const s={text:o.text,dur:o.dur,prompt:o.prompt,mo:o.mo,tz:o.tz,tp:o.tp,tc:o.tc,sd:o.sd,pk:o.pk,imd:o.imd,aud:o.aud};if(o.imd){await new Promise(r=>{const im=new Image();im.onload=()=>{s.im=im;s.src=o.imd;r()};im.onerror=r;im.src=o.imd})}if(o.aud){const b=c.createBuffer(1,o.aud.d.length,o.aud.r);b.getChannelData(0).set(o.aud.d);s.au=b}np.s.push(s)}c.close();P=np;$('t').value=P.t||'';if(P.pf)$('pf').value=P.pf;if(P.st)$('st').value=P.st;if(P.vs)$('vs').value=P.vs;if(P.lg)$('lg').value=P.lg;$('ch').value=P.ch||'';return true}catch(e){return false}}
+async function voice2(){if(!P.s.length||!S.key){return voice3()}setBusy(1,'Membuat suara...');try{await voice3()}finally{setBusy(0)}}
+async function voice3(){
  if(!P.s.length){note('Buat scene dulu.');return}
  if(!S.key){note('Suara otomatis butuh API key Gemini di menu Atur.');return}
  const cx=new AudioContext();let lastErr='';
@@ -412,12 +433,12 @@ async function voice2(){
     const text=gr.map(s=>s.text).join(' ');
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.tts)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({contents:[{parts:[{text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.vc}}}}})});
     const j=await r.json();
-    if(r.status===429||r.status===503){lastErr=(j.error&&j.error.message)||String(r.status);const m=/retry in ([\d.]+)s/i.exec(lastErr),w=m?Math.ceil(+m[1])+2:20;note('Google meminta jeda '+w+' detik, menunggu...');await sleep(w*1000);continue}
+    if(r.status===429||r.status===503){lastErr=(j.error&&j.error.message)||String(r.status);const m=/retry in ([\d.]+)s/i.exec(lastErr),w=m?Math.ceil(+m[1])+2:20;note('Google membatasi kecepatan suara gratis. Menunggu '+w+' detik lalu mencoba lagi otomatis.');await sleep(w*1000);continue}
     if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
     const pt=j.candidates[0].content.parts.find(p=>p.inlineData),bin=atob(pt.inlineData.data),n=bin.length>>1,rt=+((/rate=(\d+)/.exec(pt.inlineData.mimeType||'')||[])[1])||24000;
     const pcm=new Float32Array(n);for(let q=0;q<n;q++){let v=bin.charCodeAt(q*2)|(bin.charCodeAt(q*2+1)<<8);if(v>32767)v-=65536;pcm[q]=v/32768}
     const tw=gr.reduce((a,s)=>a+wc(s.text),0)||1;let cum=0,st0=0;
-    gr.forEach((s,idx)=>{cum+=wc(s.text);const en=idx===gr.length-1?n:Math.round(n*cum/tw),seg=pcm.subarray(st0,en),buf=cx.createBuffer(1,Math.max(1,seg.length),rt);buf.getChannelData(0).set(seg);let pk=0;for(let q=0;q<seg.length;q+=40){const a=Math.abs(seg[q]);if(a>pk)pk=a}s.au=buf;s.pk=pk;s.dur=Math.ceil((buf.duration+.3)*10)/10;st0=en});
+    gr.forEach((s,idx)=>{cum+=wc(s.text);const en=idx===gr.length-1?n:Math.round(n*cum/tw),seg=pcm.subarray(st0,en),buf=cx.createBuffer(1,Math.max(1,seg.length),rt);buf.getChannelData(0).set(seg);let pk=0;for(let q=0;q<seg.length;q+=40){const a=Math.abs(seg[q]);if(a>pk)pk=a}s.aud=null;s.au=buf;s.pk=pk;s.dur=Math.ceil((buf.duration+.3)*10)/10;st0=en});
     ok=true
    }catch(e){lastErr=String(e.message||e);if(k===3){note('Suara gagal. '+fe(e));cx.close();return}await sleep(3000)}
   }
@@ -429,19 +450,20 @@ async function allGo(){
  if(S.key)await doAI();else gen();
  if(!P.s.length)return;
  await imgs();await voice2();tab('c');const ka=P.s.filter(s=>s.au).length;note('Selesai. Scene bersuara: '+ka+' dari '+P.s.length+(ka?'. Tekan Pratinjau untuk mendengar.':'. Suara belum jadi, cek menu Atur.'))}
-async function doAI(){
+async function doAI(){setBusy(1,'AI sedang menulis naskah...');try{await doAI0()}finally{setBusy(0)}}
+async function doAI0(){
  if(!S.key){note('Isi API key Gemini di tab Atur dulu.');tab('e');return}
- const t=$('t').value.trim()||'Judul video',m=+$('mn').value,st=$('st').value,pfv=$('pf').value,vsv=$('vs').value,lgv=$('lg').value;
+ const t=$('t').value.trim()||'Judul video',m=+$('mn').value,st=$('st').value,pfv=$('pf').value,vsv=$('vs').value,lgv=$('lg').value,chv=$('ch').value.trim();
  const n=Math.min(40,Math.max(4,Math.round(m*60/(m>5?15:8)))),d=Math.round(m*60/n*10)/10,w=Math.round(d*2.6),own=$('own').value.trim();
- const q=`Kamu penulis naskah video. Buat video ${ST[st].n} berjudul "${t}" untuk ${PF[pfv][2]}, bahasa ${LG[lgv][0]} yang santai. Tepat ${n} scene, narasi tiap scene sekitar ${w} kata. Scene pertama berisi hook kuat, scene terakhir ajakan like dan ikuti. ${own?'Gunakan bahan ini: '+own.slice(0,1500)+'. ':''}Balas HANYA JSON array berisi objek {"text":"narasi scene","prompt":"visual prompt in English, cinematic, no text in image"}.`;
+ const q=`Kamu penulis naskah video. Buat video ${ST[st].n} berjudul "${t}" untuk ${PF[pfv][2]}, bahasa ${LG[lgv][0]} yang santai. Tepat ${n} scene, narasi tiap scene sekitar ${w} kata. Scene pertama berisi hook kuat, scene terakhir ajakan like dan ikuti. ${own?'Gunakan bahan ini: '+own.slice(0,1500)+'. ':''}${chv?'Tokoh atau ciri visual tetap di semua scene: '+chv+'. ':''}Balas HANYA JSON array berisi objek {"text":"narasi scene","prompt":"visual prompt in English, cinematic, no text in image"}.`;
  const b=$('ai');b.disabled=true;note('AI sedang menulis, tunggu sebentar...');
  try{
   const r=await gf(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({contents:[{parts:[{text:q}]}],generationConfig:{responseMimeType:'application/json'}})});
   const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
   const arr=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join('').replace(/```json|```/g,'').trim());
-  const s=arr.filter(x=>x&&x.text).map(x=>({text:String(x.text),dur:d,prompt:VS[vsv].p+', '+String(x.prompt||'')}));
+  const s=arr.filter(x=>x&&x.text).map(x=>({text:String(x.text),dur:d,prompt:VS[vsv].p+', '+(chv?chv+', ':'')+String(x.prompt||'')}));
   if(!s.length)throw new Error('Hasil kosong');
-  P={t,pf:pfv,st,vs:vsv,lg:lgv,seed:0,s};list();size();note(s.length+' scene dari AI siap. Cek dan edit di tab Scene.');tab('b');
+  P={t,pf:pfv,st,vs:vsv,lg:lgv,ch:chv,seed:0,s};list();size();note(s.length+' scene dari AI siap. Cek dan edit di tab Scene.');tab('b');
  }catch(e){note(fe(e))}
  b.disabled=false}
 function thumb(n){
@@ -459,6 +481,8 @@ let rc=0;$('rs').onclick=()=>{if(!rc){rc=1;$('rs').textContent='Klik lagi untuk 
 try{const d=JSON.parse(localStorage.getItem('ks_d')||'null');if(d&&d.s&&d.s.length){P=d;$('t').value=P.t;$('pf').value=P.pf;$('st').value=P.st}}catch(e){}
 $('vs').innerHTML=Object.entries(VS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('lg').innerHTML=Object.entries(LG).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 $('wk').textContent=WK;$('cwk').onclick=()=>copy(WK,'Kode Worker tersalin.');sset();list();sl();size();try{if(localStorage.getItem('ks_seen'))tab('a')}catch(e){}
+loadP().then(ok=>{if(ok){list();size();note('Proyek terakhir dipulihkan, gambar dan suara ikut.')}});document.addEventListener('input',saveP);document.addEventListener('change',saveP);
+let npc=0;$('np').onclick=async()=>{if(!npc){npc=1;$('np').textContent='Klik lagi untuk menghapus';setTimeout(()=>{npc=0;$('np').textContent='Proyek baru (hapus semua)'},4000);return}npc=0;$('np').textContent='Proyek baru (hapus semua)';P={t:'',pf:'yt',st:'edu',s:[]};try{await idbDel('current')}catch(e){}list();size();tab('a');note('Proyek baru siap.')};
 setInterval(()=>{if(P.s.length)try{localStorage.setItem('ks_d',JSON.stringify({t:P.t,pf:P.pf,st:P.st,s:P.s.map(s=>({text:s.text,dur:s.dur,prompt:s.prompt}))}))}catch(e){}},5000);
 </script>
 </body>
